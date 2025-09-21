@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWI - AI Work Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-icon {
+            width: 24px;
+            height: 24px;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #2d3748; } /* gray-800 */
+        ::-webkit-scrollbar-thumb { background: #718096; border-radius: 4px;} /* gray-500 */
+        ::-webkit-scrollbar-thumb:hover { background: #a0aec0; } /* gray-400 */
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200">
+
+    <div id="app">
+        <!-- Login Page -->
+        <div id="login-page" class="flex items-center justify-center min-h-screen bg-gray-900">
+            <div class="w-full max-w-md p-8 space-y-8 bg-gray-800 rounded-xl shadow-2xl">
+                <div class="text-center">
+                    <h1 class="text-3xl font-bold text-white">AWI Platform</h1>
+                    <p class="mt-2 text-gray-400">Đăng nhập để tiếp tục</p>
+                </div>
+                <form id="login-form" class="space-y-6">
+                    <div>
+                        <label for="email" class="text-sm font-medium text-gray-300">Email</label>
+                        <input id="email" name="email" type="email" required class="w-full px-3 py-2 mt-1 bg-gray-700 border border-gray-600 rounded-md shadow-sm text-white focus:ring-indigo-500 focus:border-indigo-500" placeholder="your-email@gmail.com">
+                    </div>
+                    <div>
+                        <label for="password" class="text-sm font-medium text-gray-300">Mật khẩu</label>
+                        <input id="password" name="password" type="password" required class="w-full px-3 py-2 mt-1 bg-gray-700 border border-gray-600 rounded-md shadow-sm text-white focus:ring-indigo-500 focus:border-indigo-500" placeholder="********">
+                    </div>
+                    <p id="login-error" class="text-sm text-red-400 hidden">Email hoặc mật khẩu không đúng.</p>
+                    <div>
+                        <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            Đăng nhập
+                        </button>
+                    </div>
+                </form>
+                 <div class="text-xs text-gray-400 text-center">
+                    <p class="font-bold">Tài khoản mẫu (mật khẩu: <span class="text-indigo-400">123</span>)</p>
+                    <p><b>CEO:</b> ceo@gmail.com</p>
+                    <p><b>MKT:</b> mktad@gmail.com / mkt@gmail.com</p>
+                    <p><b>Sales:</b> salesad@gmail.com / sales@gmail.com</p>
+                    <p><b>HR:</b> hrad@gmail.com / hr@gmail.com</p>
+                     <p><b>ACC:</b> accad@gmail.com</p>
+                     <p><b>MANU:</b> manuad@gmail.com</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main App Interface -->
+        <div id="main-app" class="hidden">
+            <div class="flex h-screen bg-gray-900">
+                <!-- Sidebar -->
+                <aside id="sidebar" class="fixed inset-y-0 left-0 w-64 flex flex-col bg-gray-800 border-r border-gray-700 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-200 ease-in-out z-30">
+                    <div class="h-16 flex items-center justify-center border-b border-gray-700">
+                        <h1 class="text-2xl font-bold text-indigo-400">AWI</h1>
+                    </div>
+                    <nav id="sidebar-nav" class="flex-1 px-4 py-4 space-y-2 overflow-y-auto"></nav>
+                    <div class="px-4 py-4 border-t border-gray-700">
+                        <div id="user-profile" class="flex items-center space-x-3">
+                            <!-- User info rendered by JS -->
+                        </div>
+                        <button id="logout-btn" class="w-full mt-4 flex items-center justify-center py-2 px-4 text-sm font-medium rounded-md text-gray-300 bg-gray-700 hover:bg-gray-600">
+                            <i data-lucide="log-out" class="mr-2 h-4 w-4"></i>
+                            Đăng xuất
+                        </button>
+                    </div>
+                </aside>
+
+                 <!-- Mobile Header -->
+                <div class="md:hidden flex-1 flex flex-col">
+                    <header class="h-16 bg-gray-800 border-b border-gray-700 flex items-center justify-between px-4">
+                        <button id="mobile-menu-btn" class="text-gray-300 hover:text-white">
+                            <i data-lucide="menu" class="h-6 w-6"></i>
+                        </button>
+                         <h1 class="text-xl font-bold text-indigo-400">AWI</h1>
+                        <div class="w-6"></div> <!-- Spacer -->
+                    </header>
+                    <!-- Main Content -->
+                    <main id="content-area" class="flex-1 p-4 md:p-8 overflow-y-auto">
+                        <!-- Views will be rendered here by JavaScript -->
+                    </main>
+                </div>
+
+                <!-- Desktop Main Content -->
+                <main id="content-area-desktop" class="hidden md:block flex-1 p-8 overflow-y-auto">
+                    <!-- Views will be rendered here by JavaScript -->
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        (async () => {
+            lucide.createIcons();
+
+            // --- 1. AWI MOCK DATA & CONFIGURATION ---
+            const DEPARTMENTS = {
+                MKT: { name: 'Marketing', icon: 'bar-chart-2' },
+                SALES: { name: 'Sales', icon: 'dollar-sign' },
+                ACC: { name: 'Accounting', icon: 'book-open' },
+                MANU: { name: 'Manufacturing', icon: 'cpu' },
+                HR: { name: 'Human Resources', icon: 'users' },
+            };
+
+            const USERS_DB = [
+                { id: 'u001', name: 'Anh CEO', email: 'ceo@gmail.com', password: '123', role: 'superadmin', department: null, apiUserId: 1 },
+                { id: 'u002', name: 'Bình MKT Head', email: 'mktad@gmail.com', password: '123', role: 'admin', department: 'MKT', apiUserId: 1 },
+                { id: 'u003', name: 'Chi MKT Mem', email: 'mkt@gmail.com', password: '123', role: 'mem', department: 'MKT', apiUserId: 1 },
+                { id: 'u004', name: 'Dũng Sales Head', email: 'salesad@gmail.com', password: '123', role: 'admin', department: 'SALES', apiUserId: 2 },
+                { id: 'u005', name: 'Giang Sales Mem', email: 'sales@gmail.com', password: '123', role: 'mem', department: 'SALES', apiUserId: 2 },
+                { id: 'u006', name: 'Hà HR Head', email: 'hrad@gmail.com', password: '123', role: 'admin', department: 'HR', apiUserId: 3 },
+                { id: 'u007', name: 'Khánh HR Mem', email: 'hr@gmail.com', password: '123', role: 'mem', department: 'HR', apiUserId: 3 },
+                { id: 'u008', name: 'Linh Acc Head', email: 'accad@gmail.com', password: '123', role: 'admin', department: 'ACC', apiUserId: 4 },
+                { id: 'u009', name: 'Mai Manu Head', email: 'manuad@gmail.com', password: '123', role: 'admin', department: 'MANU', apiUserId: 5 },
+            ];
+            
+            const PROJECTS_DB = [
+                { id: 'p01', name: 'Q4 Product Launch', createdBy: 'u002', members: ['u002', 'u003'], tasks: [{id: 't1', name: 'Prepare campaign brief'}, {id: 't2', name: 'Design visuals'}], files: ['brief.docx', 'visuals.zip'], logs: ['AI generated initial ideas.'] },
+                { id: 'p02', name: 'Sales Pipeline Optimization', createdBy: 'u004', members: ['u004', 'u005'], tasks: [{id: 't3', name: 'Analyze Q3 data'}], files: ['q3_report.xlsx'], logs: ['AI summarized sales calls.'] },
+                { id: 'p03', name: 'New Office Setup', createdBy: 'u001', members: ['u001', 'u006'], tasks: [], files: [], logs: [] },
+            ];
+            
+            // --- 2. AWI APPLICATION STATE & DOM ---
+            let state = { currentUser: null, currentView: 'projects', isSidebarOpen: false };
+            const loginPage = document.getElementById('login-page');
+            const mainApp = document.getElementById('main-app');
+            const loginForm = document.getElementById('login-form');
+            const loginError = document.getElementById('login-error');
+            const sidebar = document.getElementById('sidebar');
+            const sidebarNav = document.getElementById('sidebar-nav');
+            const contentAreaMobile = document.getElementById('content-area');
+            const contentAreaDesktop = document.getElementById('content-area-desktop');
+            const userProfileDiv = document.getElementById('user-profile');
+            const logoutBtn = document.getElementById('logout-btn');
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+
+            // --- 3. TOOL DEFINITIONS ---
+            // Nơi chứa HTML, CSS, và JS của các công cụ
+            const TOOLS = {
+                MKT_BASIC: {
+                    title: 'Storytelling Post Gen',
+                    // HTML và CSS được cô lập trong template literal
+                    getHTML: () => `
+                        <style>
+                            /* CSS cho tool này được đặt ở đây và có scope là #tool-mkt-basic-app-container */
+                            #tool-mkt-basic-app-container .form-container { background-color: #1f2937; padding: 2rem; border-radius: 0.75rem; border: 1px solid #374151; }
+                            #tool-mkt-basic-app-container .btn-primary { background-color: #4f46e5; color: white; padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 600; transition: background-color 0.3s; border: none; }
+                            #tool-mkt-basic-app-container .btn-primary:hover { background-color: #6366f1; }
+                            #tool-mkt-basic-app-container .input-field { width: 100%; padding: 0.75rem 1rem; border: 1px solid #4b5563; border-radius: 0.5rem; margin-bottom: 1rem; background-color: #374151; color: #f9fafb; }
+                            #tool-mkt-basic-app-container .input-field:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 2px #4f46e5; }
+                            #tool-mkt-basic-app-container .card { background-color: #1f2937; border-radius: 0.75rem; border: 1px solid #374151; overflow: hidden; transition: all 0.2s ease-in-out; cursor:pointer; }
+                            #tool-mkt-basic-app-container .card:hover { transform: translateY(-5px); border-color: #4f46e5; }
+                            #tool-mkt-basic-app-container .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.7); display: flex; align-items: center; justify-content: center; z-index: 50; }
+                            #tool-mkt-basic-app-container .modal-content { background-color: #1f2937; padding: 2rem; border-radius: 0.75rem; width: 90%; max-width: 500px; }
+                            #tool-mkt-basic-app-container .action-icon { cursor: pointer; transition: color 0.2s; padding: 4px; }
+                            #tool-mkt-basic-app-container .action-icon:hover { color: #818cf8; }
+                            #tool-mkt-basic-app-container .loader { border: 4px solid #374151; border-top: 4px solid #6366f1; border-radius: 50%; width: 40px; height: 40px; animation: tool-mkt-spin 1s linear infinite; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 100; }
+                            @keyframes tool-mkt-spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+                            #tool-mkt-basic-app-container .hidden { display: none; }
+                        </style>
+                        <div id="tool-mkt-basic-app-container" class="max-w-7xl mx-auto">
+                            <div id="tool-app-inner"></div>
+                            <div id="tool-loader" class="loader hidden"></div>
+                        </div>
+                    `,
+                    // Toàn bộ logic JS được đặt trong hàm init, được gọi khi tool được render
+                    init: async (container, awiUser) => {
+                        const API_HOST = "https://aibm.store/api";
+                        const DB_TOKEN = "ClhAp0Bl7PzsrAdfKHHmMjh5XJC56U3x";
+                        const TABLE_IDS = { user: 915, product: 952, theme: 953, look: 954, post: 955, gen: 956 };
+                        const app = container.querySelector('#tool-app-inner');
+                        const loader = container.querySelector('#tool-loader');
+                        
+                        let toolState = {
+                            currentPage: 'content',
+                            loggedInUser: { id: awiUser.apiUserId, mail: awiUser.email }, // Sử dụng user từ AWI
+                            themes: [], posts: [], products: [], looks: [], postDetails: [], genImages: [],
+                            selectedTheme: null, selectedLook: null, selectedPost: null, isLoading: false,
+                        };
+
+                        const showLoader = (show) => { loader.classList.toggle('hidden', !show); toolState.isLoading = show; };
+                        
+                        function buildFilterParams(userId, parentFilter = null) {
+                            let filters = [`filter__user__link_row_has=${userId}`];
+                            if (parentFilter && parentFilter.parentId) { filters.push(`filter__${parentFilter.parentField}__link_row_has=${parentFilter.parentId}`); }
+                            return `&${filters.join('&')}&filter_type=AND`;
+                        }
+
+                        async function baserowApi(method, url, data = null) {
+                            const options = { method, headers: { 'Authorization': `Token ${DB_TOKEN}`, 'Content-Type': 'application/json' } };
+                            if (data) options.body = JSON.stringify(data);
+                            try {
+                                const response = await fetch(url, options);
+                                if (method === 'DELETE') return response.ok ? { success: true } : { success: false, error: 'Delete failed' };
+                                if (response.status === 204) return null;
+                                const responseData = await response.json();
+                                if (!response.ok) { console.error('API Error:', responseData); throw new Error(`HTTP error! status: ${response.status}`); }
+                                return responseData;
+                            } catch (error) { console.error("API call failed", error); alert("Đã có lỗi xảy ra với API."); return null; }
+                        }
+
+                        async function uploadFile(file) {
+                            const formData = new FormData();
+                            formData.append('file', file);
+                            try {
+                                const response = await fetch(`${API_HOST}/user-files/upload-file/`, { method: 'POST', headers: { 'Authorization': `Token ${DB_TOKEN}` }, body: formData });
+                                if (!response.ok) throw new Error('File upload failed');
+                                return await response.json();
+                            } catch (error) { console.error("File upload failed", error); alert("Tải tệp lên thất bại."); return null; }
+                        }
+                        
+                        function render() {
+                            app.innerHTML = '';
+                            showLoader(toolState.isLoading);
+                            renderNavbar();
+                            switch (toolState.currentPage) {
+                                case 'content': renderContentPage(); break;
+                                case 'products': renderProductsPage(); break;
+                                default: renderContentPage();
+                            }
+                        }
+                        
+                        function renderNavbar() {
+                            const nav = document.createElement('nav');
+                            nav.className = "bg-gray-800 p-4 rounded-lg border border-gray-700 mb-8 flex flex-wrap justify-between items-center gap-4";
+                            nav.innerHTML = `
+                                <div>
+                                    <button id="nav-content" class="px-4 py-2 rounded ${toolState.currentPage === 'content' ? 'bg-indigo-600 text-white' : 'hover:bg-gray-700'}">Nội dung</button>
+                                    <button id="nav-products" class="px-4 py-2 rounded ${toolState.currentPage === 'products' ? 'bg-indigo-600 text-white' : 'hover:bg-gray-700'}">Sản phẩm</button>
+                                </div>
+                                <div class="flex items-center gap-4">
+                                    <span class="text-gray-400">Đang dùng: ${toolState.loggedInUser.mail}</span>
+                                </div>`;
+                            app.appendChild(nav);
+                            nav.querySelector('#nav-content').addEventListener('click', () => navigateTo('content'));
+                            nav.querySelector('#nav-products').addEventListener('click', () => navigateTo('products'));
+                        }
+
+                        function renderContentPage() {
+                            const contentContainer = document.createElement('div');
+                            if (toolState.selectedPost) { renderPostDetailView(contentContainer); } 
+                            else if (toolState.selectedLook) { renderLookDetailView(contentContainer); } 
+                            else if (toolState.selectedTheme) { renderThemeDetailView(contentContainer); } 
+                            else { renderContentHomeView(contentContainer); }
+                            app.appendChild(contentContainer);
+                        }
+
+                        function renderContentHomeView(container) {
+                            container.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-5 gap-8"><div class="lg:col-span-3"><div class="flex justify-between items-center mb-4"><h2 class="text-2xl font-bold text-white">Themes</h2><svg id="refresh-content-btn" class="action-icon w-6 h-6 text-gray-400 hover:text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0011.664 0l3.18-3.185m-3.18-3.182a8.25 8.25 0 00-11.664 0l-3.18 3.185" /></svg></div><div id="themes-list" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div><div class="form-container mt-8"><h3 class="text-xl font-semibold mb-3 text-white">Tạo Theme mới</h3><form id="create-theme-form"><input name="name" type="text" placeholder="Tên theme" class="input-field" required><label class="block mb-2 text-sm font-medium text-gray-300">Ảnh nhân vật</label><input name="file" type="file" class="block w-full text-sm rounded-lg cursor-pointer bg-gray-700 border-gray-600 text-gray-400 focus:outline-none placeholder-gray-400 mb-4" required><button type="submit" class="btn-primary">Tạo Theme</button></form></div></div><div class="lg:col-span-2"><div class="flex justify-between items-center mb-4"><h2 class="text-2xl font-bold text-white">Tất cả Posts</h2><svg id="refresh-posts-btn" class="action-icon w-6 h-6 text-gray-400 hover:text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0011.664 0l3.18-3.185m-3.18-3.182a8.25 8.25 0 00-11.664 0l-3.18 3.185" /></svg></div><div id="posts-list" class="space-y-4"></div></div></div>`;
+                            const themesList = container.querySelector('#themes-list'); toolState.themes.forEach(theme => { const imageUrl = theme.file && theme.file.length > 0 ? theme.file[0].thumbnails.small.url : 'https://placehold.co/48x48/374151/d1d5db?text=...'; const themeEl = document.createElement('div'); themeEl.className = 'card p-4 text-center relative group'; themeEl.innerHTML = `<div class="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity"><svg class="action-icon edit-theme-btn" data-id="${theme.id}" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg><svg class="action-icon delete-theme-btn" data-id="${theme.id}" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></div><div class="cursor-pointer view-theme-div" data-id="${theme.id}"><img src="${imageUrl}" alt="${theme.Name}" class="w-24 h-24 rounded-full object-cover border-2 border-gray-600 mx-auto"><span class="font-semibold text-white mt-4 block">${theme.Name}</span></div>`; themesList.appendChild(themeEl); });
+                            const postsList = container.querySelector('#posts-list'); toolState.posts.forEach(post => { const postEl = document.createElement('div'); postEl.className = 'card p-4 relative group'; postEl.innerHTML = `<div class="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity"><svg class="action-icon edit-post-btn" data-id="${post.id}" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg><svg class="action-icon delete-post-btn" data-id="${post.id}" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></div><div class="cursor-pointer view-post-div" data-id="${post.id}"><h4 class="font-semibold text-white">${post.title}</h4></div>`; postsList.appendChild(postEl); });
+                            container.querySelectorAll('.view-theme-div').forEach(el => el.addEventListener('click', e => viewTheme(e.currentTarget.dataset.id))); container.querySelectorAll('.edit-theme-btn').forEach(el => el.addEventListener('click', e => handleEditTheme(e.currentTarget.dataset.id))); container.querySelectorAll('.delete-theme-btn').forEach(el => el.addEventListener('click', e => handleDelete('theme', e.currentTarget.dataset.id))); container.querySelectorAll('.view-post-div').forEach(el => el.addEventListener('click', e => viewPost(e.currentTarget.dataset.id))); container.querySelectorAll('.edit-post-btn').forEach(el => el.addEventListener('click', e => handleEditPost(e.currentTarget.dataset.id))); container.querySelectorAll('.delete-post-btn').forEach(el => el.addEventListener('click', e => handleDelete('post', e.currentTarget.dataset.id))); container.querySelector('#create-theme-form').addEventListener('submit', handleCreateTheme); container.querySelector('#refresh-content-btn').addEventListener('click', () => initializeToolData()); container.querySelector('#refresh-posts-btn').addEventListener('click', () => initializeToolData());
+                        }
+                        function renderThemeDetailView(container) { container.innerHTML = `<button id="back-to-content" class="mb-6 inline-flex items-center gap-2 text-indigo-400 font-semibold hover:text-indigo-300">&larr; Quay lại danh sách</button><div class="flex flex-col md:flex-row gap-8 mb-8 items-start"><img src="${toolState.selectedTheme.file[0]?.url || ''}" class="w-48 h-48 object-cover rounded-xl border-2 border-gray-700"/><div class="flex-grow"><div class="flex justify-between items-center"><h2 class="text-3xl font-bold text-white">Theme: ${toolState.selectedTheme.Name}</h2><svg id="refresh-theme-btn" class="action-icon w-6 h-6 text-gray-400 hover:text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0011.664 0l3.18-3.185m-3.18-3.182a8.25 8.25 0 00-11.664 0l-3.18 3.185" /></svg></div></div></div><div class="grid grid-cols-1 lg:grid-cols-2 gap-8"><div><h3 class="text-xl font-bold mb-4 text-white">Looks</h3><div id="looks-list" class="space-y-4">${toolState.looks.length === 0 ? '<p class="text-gray-400">Chưa có look nào cho theme này.</p>' : ''}</div></div><div class="form-container"><h3 class="text-xl font-semibold mb-3 text-white">Tạo Look mới</h3><form id="create-look-form"><textarea name="prompt" placeholder="Prompt" class="input-field h-24"></textarea><label class="block mb-2 text-sm font-medium text-gray-300">Ảnh Look (tùy chọn)</label><input name="file" type="file" class="block w-full text-sm rounded-lg cursor-pointer bg-gray-700 border-gray-600 text-gray-400 focus:outline-none placeholder-gray-400 mb-4"><button type="submit" class="btn-primary">Tạo Look</button></form></div></div>`; const looksList = container.querySelector('#looks-list'); toolState.looks.forEach(look => { const lookImageUrl = look.file && look.file.length > 0 ? look.file[0].thumbnails.small.url : 'https://placehold.co/64x64/374151/d1d5db?text=Look'; const lookEl = document.createElement('div'); lookEl.className = 'card p-4 relative group'; lookEl.innerHTML = `<div class="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity"><svg class="action-icon edit-look-btn" data-id="${look.id}" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg><svg class="action-icon delete-look-btn" data-id="${look.id}" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></div><div class="cursor-pointer view-look-div flex items-center gap-4" data-id="${look.id}"><img src="${lookImageUrl}" alt="Look #${look.id}" class="w-16 h-16 object-cover rounded-md border border-gray-600"><div><h4 class="font-semibold text-white">Look #${look.id}</h4><p class="text-sm text-gray-400 truncate">${look.prompt || 'Không có prompt'}</p></div></div>`; looksList.appendChild(lookEl); }); container.querySelectorAll('.view-look-div').forEach(el => el.addEventListener('click', e => viewLook(e.currentTarget.dataset.id))); container.querySelectorAll('.edit-look-btn').forEach(el => el.addEventListener('click', e => handleEditLook(e.currentTarget.dataset.id))); container.querySelectorAll('.delete-look-btn').forEach(el => el.addEventListener('click', e => handleDelete('look', e.currentTarget.dataset.id))); container.querySelector('#back-to-content').addEventListener('click', viewContentHome); container.querySelector('#create-look-form').addEventListener('submit', handleCreateLook); container.querySelector('#refresh-theme-btn').addEventListener('click', () => viewTheme(toolState.selectedTheme.id)); }
+                        function renderLookDetailView(container) { const lookImageUrl = toolState.selectedLook.file && toolState.selectedLook.file.length > 0 ? toolState.selectedLook.file[0].url : 'https://placehold.co/192x192/1f2937/d1d5db?text=Look'; container.innerHTML = `<button id="back-to-theme" class="mb-6 inline-flex items-center gap-2 text-indigo-400 font-semibold hover:text-indigo-300">&larr; Quay lại Theme</button><div class="flex flex-col md:flex-row gap-8 mb-8 items-start"><img src="${lookImageUrl}" class="w-48 h-48 object-cover rounded-xl border-2 border-gray-700"/><div class="flex-grow"><div class="flex justify-between items-center"><h2 class="text-3xl font-bold text-white">Look #${toolState.selectedLook.id}</h2><svg id="refresh-look-btn" class="action-icon w-6 h-6 text-gray-400 hover:text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0011.664 0l3.18-3.185m-3.18-3.182a8.25 8.25 0 00-11.664 0l-3.18 3.185" /></svg></div></div></div><div class="grid grid-cols-1 lg:grid-cols-2 gap-8"><div><h3 class="text-xl font-bold mb-4 text-white">Posts từ Look này</h3><div id="posts-for-look-list" class="space-y-4">${toolState.postDetails.length === 0 ? '<p class="text-gray-400">Chưa có post nào cho look này.</p>' : ''}</div></div><div class="form-container"><h3 class="text-xl font-semibold mb-3 text-white">Tạo Post mới</h3><form id="create-post-form"><input name="title" type="text" placeholder="Tiêu đề" class="input-field" required><select name="product" class="input-field" required><option value="">Chọn sản phẩm</option>${toolState.products.map(p => `<option value="${p.id}">${p.Name}</option>`).join('')}</select><button type="submit" class="btn-primary">Tạo Post</button></form></div></div>`; const postsForLookList = container.querySelector('#posts-for-look-list'); toolState.postDetails.forEach(post => { const postEl = document.createElement('div'); postEl.className = 'card p-4 relative group'; postEl.innerHTML = `<div class="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity"><svg class="action-icon edit-post-btn" data-id="${post.id}" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg><svg class="action-icon delete-post-btn" data-id="${post.id}" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></div><div class="cursor-pointer view-post-div" data-id="${post.id}"><h4 class="font-semibold text-white">${post.title}</h4></div>`; postsForLookList.appendChild(postEl); }); container.querySelectorAll('.view-post-div').forEach(el => el.addEventListener('click', e => viewPost(e.currentTarget.dataset.id))); container.querySelectorAll('.edit-post-btn').forEach(el => el.addEventListener('click', e => handleEditPost(e.currentTarget.dataset.id))); container.querySelectorAll('.delete-post-btn').forEach(el => el.addEventListener('click', e => handleDelete('post', e.currentTarget.dataset.id))); container.querySelector('#back-to-theme').addEventListener('click', () => viewTheme(toolState.selectedTheme.id)); container.querySelector('#create-post-form').addEventListener('submit', handleCreatePost); container.querySelector('#refresh-look-btn').addEventListener('click', () => viewLook(toolState.selectedLook.id)); }
+                        function renderPostDetailView(container) { const backButtonHtml = toolState.selectedLook ? `<button id="back-to-look" class="mb-6 inline-flex items-center gap-2 text-indigo-400 font-semibold hover:text-indigo-300">&larr; Quay lại Look</button>` : `<button id="back-to-content" class="mb-6 inline-flex items-center gap-2 text-indigo-400 font-semibold hover:text-indigo-300">&larr; Quay lại danh sách</button>`; container.innerHTML = `${backButtonHtml}<div class="flex justify-between items-center mb-2"><h2 class="text-3xl font-bold text-white">${toolState.selectedPost.title}</h2><svg id="refresh-post-btn" class="action-icon w-6 h-6 text-gray-400 hover:text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0011.664 0l3.18-3.185m-3.18-3.182a8.25 8.25 0 00-11.664 0l-3.18 3.185" /></svg></div><div class="form-container mb-8"><h3 class="text-xl font-semibold mb-2 text-white">Caption</h3><p class="text-gray-300 whitespace-pre-wrap">${toolState.selectedPost.content || ''}</p></div><div><h3 class="text-2xl font-bold mb-4 text-white">Hình ảnh</h3><div id="gen-images-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${toolState.genImages.length === 0 ? '<p class="text-gray-400">Không có hình ảnh nào được tạo.</p>' : ''}</div></div>`; const imageList = container.querySelector('#gen-images-list'); toolState.genImages.forEach(gen => { if (gen.file && gen.file.length > 0) { const imgContainer = document.createElement('div'); imgContainer.className = "overflow-hidden rounded-lg border border-gray-700"; imgContainer.innerHTML = `<img src="${gen.file[0].url}" alt="Generated image" class="w-full h-full object-cover">`; imageList.appendChild(imgContainer); } }); if (toolState.selectedLook) { container.querySelector('#back-to-look').addEventListener('click', () => viewLook(toolState.selectedLook.id)); } else { container.querySelector('#back-to-content').addEventListener('click', viewContentHome); } container.querySelector('#refresh-post-btn').addEventListener('click', () => viewPost(toolState.selectedPost.id)); }
+                        function renderProductsPage() { const productContainer = document.createElement('div'); productContainer.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-3 gap-8"><div class="lg:col-span-2"><div class="flex justify-between items-center mb-4"><h2 class="text-2xl font-bold text-white">Danh sách Sản phẩm</h2><svg id="refresh-products-btn" class="action-icon w-6 h-6 text-gray-400 hover:text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0011.664 0l3.18-3.185m-3.18-3.182a8.25 8.25 0 00-11.664 0l-3.18 3.185" /></svg></div><div id="products-list" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div></div><div class="form-container"><h3 class="text-xl font-semibold mb-3 text-white">Thêm Sản phẩm mới</h3><form id="create-product-form"><input name="name" type="text" placeholder="Tên sản phẩm" class="input-field" required><label class="block mb-2 text-sm font-medium text-gray-300">Ảnh sản phẩm</label><input name="file" type="file" class="block w-full text-sm rounded-lg cursor-pointer bg-gray-700 border-gray-600 text-gray-400 focus:outline-none placeholder-gray-400 mb-4" required><button type="submit" class="btn-primary">Thêm Sản phẩm</button></form></div></div>`; const productsList = productContainer.querySelector('#products-list'); toolState.products.forEach(product => { const imageUrl = product.file && product.file.length > 0 ? product.file[0].thumbnails.card_cover.url : 'https://placehold.co/300x160/1f2937/d1d5db?text=...'; const productEl = document.createElement('div'); productEl.className = 'card p-4 text-center relative group'; productEl.innerHTML = `<div class="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity"><svg class="action-icon edit-product-btn" data-id="${product.id}" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg><svg class="action-icon delete-product-btn" data-id="${product.id}" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></div><img src="${imageUrl}" alt="${product.Name}" class="w-full h-32 object-contain mb-4 rounded-md"><h4 class="font-semibold text-white">${product.Name}</h4>`; productsList.appendChild(productEl); }); app.appendChild(productContainer); productContainer.querySelectorAll('.edit-product-btn').forEach(el => el.addEventListener('click', e => handleEditProduct(e.currentTarget.dataset.id))); productContainer.querySelectorAll('.delete-product-btn').forEach(el => el.addEventListener('click', e => handleDelete('product', e.currentTarget.dataset.id))); document.getElementById('create-product-form').addEventListener('submit', handleCreateProduct); document.getElementById('refresh-products-btn').addEventListener('click', () => navigateTo('products')); }
+                        
+                        async function handleCreateTheme(e) { e.preventDefault(); const form = e.target; const name = form.elements.name.value; const file = form.elements.file.files[0]; if (!file) { alert("Vui lòng chọn một tệp ảnh."); return; } showLoader(true); const uploadedFile = await uploadFile(file); if (uploadedFile) { const newTheme = await baserowApi('POST', `${API_HOST}/database/rows/table/${TABLE_IDS.theme}/?user_field_names=true`, { 'Name': name, 'file': [{ name: uploadedFile.name }], 'user': [toolState.loggedInUser.id] }); if (newTheme) { await initializeToolData(); } else { showLoader(false); } } else { showLoader(false); } }
+                        async function handleCreateLook(e) { e.preventDefault(); const form = e.target; const prompt = form.elements.prompt.value; const file = form.elements.file.files[0]; showLoader(true); let uploadedFile = null; if (file) { uploadedFile = await uploadFile(file); if (!uploadedFile) { showLoader(false); return; } } const lookData = { 'prompt': prompt, 'theme': [toolState.selectedTheme.id], 'user': [toolState.loggedInUser.id] }; if (uploadedFile) { lookData.file = [{ name: uploadedFile.name }]; } const newLook = await baserowApi('POST', `${API_HOST}/database/rows/table/${TABLE_IDS.look}/?user_field_names=true`, lookData); if (newLook) { await viewTheme(toolState.selectedTheme.id); } else { showLoader(false); } }
+                        async function handleCreatePost(e) { e.preventDefault(); const form = e.target; const title = form.elements.title.value; const productId = form.elements.product.value; showLoader(true); const newPost = await baserowApi('POST', `${API_HOST}/database/rows/table/${TABLE_IDS.post}/?user_field_names=true`, { 'title': title, 'product': [parseInt(productId)], 'look': [toolState.selectedLook.id], 'user': [toolState.loggedInUser.id] }); if (newPost) { await viewLook(toolState.selectedLook.id); } else { showLoader(false); } }
+                        async function handleCreateProduct(e) { e.preventDefault(); const form = e.target; const name = form.elements.name.value; const file = form.elements.file.files[0]; if (!file) { alert("Vui lòng chọn một tệp ảnh."); return; } showLoader(true); const uploadedFile = await uploadFile(file); if (uploadedFile) { const newProduct = await baserowApi('POST', `${API_HOST}/database/rows/table/${TABLE_IDS.product}/?user_field_names=true`, { 'Name': name, 'file': [{ name: uploadedFile.name }], 'user': [toolState.loggedInUser.id] }); if (newProduct) { await navigateTo('products'); } else { showLoader(false); } } else { showLoader(false); } }
+                        
+                        async function handleDelete(type, id) { if (!confirm(`Bạn có chắc chắn muốn xóa mục này không?`)) return; showLoader(true); const tableId = TABLE_IDS[type]; const result = await baserowApi('DELETE', `${API_HOST}/database/rows/table/${tableId}/${id}/?user_field_names=true`); if (result && result.success) { if (type === 'product') { await navigateTo('products'); } else if (toolState.selectedLook && (type === 'post')) { await viewLook(toolState.selectedLook.id); } else if (toolState.selectedTheme && (type === 'look')) { await viewTheme(toolState.selectedTheme.id); } else { await initializeToolData(); } } else { showLoader(false); alert('Xóa thất bại. Vui lòng thử lại.'); } }
+                        function renderEditModal(title, fields, record, handleSubmit) { const modalOverlay = document.createElement('div'); modalOverlay.className = 'modal-overlay'; let fieldsHtml = ''; for (const field of fields) { if (field.type === 'textarea') { fieldsHtml += `<label class="block mb-2 text-sm font-medium text-gray-300">${field.label}</label><textarea name="${field.name}" class="input-field h-24">${record[field.name] || ''}</textarea>`; } else if (field.type === 'select') { fieldsHtml += `<label class="block mb-2 text-sm font-medium text-gray-300">${field.label}</label><select name="${field.name}" class="input-field">${field.options.map(opt => `<option value="${opt.id}" ${record[field.name] && record[field.name][0]?.id == opt.id ? 'selected' : ''}>${opt.Name || opt.title}</option>`).join('')}</select>`; } else { fieldsHtml += `<label class="block mb-2 text-sm font-medium text-gray-300">${field.label}</label><input type="${field.type || 'text'}" name="${field.name}" value="${record[field.name] || ''}" class="input-field">`; } } modalOverlay.innerHTML = `<div class="modal-content"><h3 class="text-xl font-bold mb-6 text-white">${title}</h3><form id="edit-form">${fieldsHtml}<div class="flex justify-end gap-4 mt-6"><button type="button" id="cancel-edit" class="px-4 py-2 rounded bg-gray-600 hover:bg-gray-500">Hủy</button><button type="submit" class="btn-primary">Lưu thay đổi</button></div></form></div>`; document.body.appendChild(modalOverlay); const form = modalOverlay.querySelector('#edit-form'); form.addEventListener('submit', (e) => { e.preventDefault(); const formData = new FormData(form); const data = {}; for (let [key, value] of formData.entries()) { if (fields.find(f => f.name === key && f.type === 'select')) { data[key] = [parseInt(value)]; } else { data[key] = value; } } handleSubmit(data); document.body.removeChild(modalOverlay); }); modalOverlay.querySelector('#cancel-edit').addEventListener('click', () => { document.body.removeChild(modalOverlay); }); }
+                        async function handleEditTheme(id) { const theme = toolState.themes.find(t => t.id == id); if (!theme) return; renderEditModal('Chỉnh sửa Theme', [{name: 'Name', label: 'Tên Theme'}], theme, async (data) => { showLoader(true); const updatedTheme = await baserowApi('PATCH', `${API_HOST}/database/rows/table/${TABLE_IDS.theme}/${id}/?user_field_names=true`, data); showLoader(false); if (updatedTheme) { const index = toolState.themes.findIndex(t => t.id == id); toolState.themes[index] = updatedTheme; render(); } }); }
+                        async function handleEditLook(id) { const look = toolState.looks.find(l => l.id == id); if (!look) return; renderEditModal('Chỉnh sửa Look', [{name: 'prompt', label: 'Prompt', type: 'textarea'}], look, async (data) => { showLoader(true); const updatedLook = await baserowApi('PATCH', `${API_HOST}/database/rows/table/${TABLE_IDS.look}/${id}/?user_field_names=true`, data); if (updatedLook) { await viewTheme(toolState.selectedTheme.id); } else { showLoader(false); } }); }
+                        async function handleEditPost(id) { const post = toolState.posts.find(p => p.id == id) || toolState.postDetails.find(p => p.id == id); if (!post) return; const fields = [ { name: 'title', label: 'Tiêu đề' }, { name: 'product', label: 'Sản phẩm', type: 'select', options: toolState.products }, ]; renderEditModal('Chỉnh sửa Post', fields, post, async (data) => { showLoader(true); const updatedPost = await baserowApi('PATCH', `${API_HOST}/database/rows/table/${TABLE_IDS.post}/${id}/?user_field_names=true`, data); if (updatedPost) { if (toolState.selectedLook) { await viewLook(toolState.selectedLook.id); } else { await initializeToolData(); } } else { showLoader(false); } }); }
+                        async function handleEditProduct(id) { const product = toolState.products.find(p => p.id == id); if (!product) return; renderEditModal('Chỉnh sửa Sản phẩm', [{name: 'Name', label: 'Tên sản phẩm'}], product, async (data) => { showLoader(true); const updatedProduct = await baserowApi('PATCH', `${API_HOST}/database/rows/table/${TABLE_IDS.product}/${id}/?user_field_names=true`, data); if (updatedProduct) { await navigateTo('products'); } else { showLoader(false); } }); }
+
+                        function clearSelections() { toolState.selectedTheme = null; toolState.selectedLook = null; toolState.selectedPost = null; }
+                        async function viewContentHome() { clearSelections(); render(); }
+                        async function viewTheme(themeId) { showLoader(true); clearSelections(); const theme = await baserowApi('GET', `${API_HOST}/database/rows/table/${TABLE_IDS.theme}/${themeId}/?user_field_names=true`); const lookFilter = buildFilterParams(toolState.loggedInUser.id, { parentField: 'theme', parentId: themeId }); const { results } = await baserowApi('GET', `${API_HOST}/database/rows/table/${TABLE_IDS.look}/?user_field_names=true${lookFilter}`); showLoader(false); if(theme) { toolState.selectedTheme = theme; toolState.looks = results || []; render(); } }
+                        async function viewLook(lookId) { showLoader(true); toolState.selectedPost = null; const look = await baserowApi('GET', `${API_HOST}/database/rows/table/${TABLE_IDS.look}/${lookId}/?user_field_names=true`); const postFilter = buildFilterParams(toolState.loggedInUser.id, { parentField: 'look', parentId: lookId }); const { results } = await baserowApi('GET', `${API_HOST}/database/rows/table/${TABLE_IDS.post}/?user_field_names=true${postFilter}`); showLoader(false); if(look) { toolState.selectedLook = look; const themeId = look.theme[0]?.id; if (themeId && (!toolState.selectedTheme || toolState.selectedTheme.id != themeId)) { toolState.selectedTheme = await baserowApi('GET', `${API_HOST}/database/rows/table/${TABLE_IDS.theme}/${themeId}/?user_field_names=true`); } toolState.postDetails = results || []; render(); } }
+                        async function viewPost(postId) { showLoader(true); clearSelections(); const post = await baserowApi('GET', `${API_HOST}/database/rows/table/${TABLE_IDS.post}/${postId}/?user_field_names=true`); if (!post) { showLoader(false); return; } const genFilter = buildFilterParams(toolState.loggedInUser.id, { parentField: 'post', parentId: postId }); const { results } = await baserowApi('GET', `${API_HOST}/database/rows/table/${TABLE_IDS.gen}/?user_field_names=true${genFilter}`); const lookId = post.look[0]?.id; const look = lookId ? await baserowApi('GET', `${API_HOST}/database/rows/table/${TABLE_IDS.look}/${lookId}/?user_field_names=true`) : null; const themeId = look?.theme[0]?.id; const theme = themeId ? await baserowApi('GET', `${API_HOST}/database/rows/table/${TABLE_IDS.theme}/${themeId}/?user_field_names=true`) : null; showLoader(false); toolState.selectedPost = post; toolState.genImages = results || []; toolState.selectedLook = look; toolState.selectedTheme = theme; render(); }
+                        async function navigateTo(page) { toolState.currentPage = page; clearSelections(); await initializeToolData(); }
+
+                        async function initializeToolData() {
+                            showLoader(true);
+                            const userFilter = buildFilterParams(toolState.loggedInUser.id);
+                            const [themesData, postsData, productsData] = await Promise.all([
+                                baserowApi('GET', `${API_HOST}/database/rows/table/${TABLE_IDS.theme}/?user_field_names=true&size=200${userFilter}`),
+                                baserowApi('GET', `${API_HOST}/database/rows/table/${TABLE_IDS.post}/?user_field_names=true&size=200${userFilter}`),
+                                baserowApi('GET', `${API_HOST}/database/rows/table/${TABLE_IDS.product}/?user_field_names=true&size=200${userFilter}`),
+                            ]);
+                            showLoader(false);
+                            toolState.themes = themesData?.results || [];
+                            toolState.posts = postsData?.results || [];
+                            toolState.products = productsData?.results || [];
+                            render();
+                        }
+                        
+                        await initializeToolData();
+                    }
+                },
+                // Các tool khác sẽ được thêm vào đây theo mẫu tương tự
+                MKT_ADVANCED: { title: 'Broadcast A/B Test', getHTML: () => `<div id="tool-mkt-advanced-app-container"></div>`, init: async (container, awiUser) => { container.innerHTML = 'Nội dung tool MKT Advanced ở đây'; } },
+                SALES_BASIC: { title: 'Profile Funnel Credential', getHTML: () => `<div id="tool-sales-basic-app-container"></div>`, init: async (container, awiUser) => { container.innerHTML = 'Nội dung tool SALES Basic ở đây'; } },
+                SALES_ADVANCED: { title: 'Team Pipeline Assistant', getHTML: () => `<div id="tool-sales-advanced-app-container"></div>`, init: async (container, awiUser) => { container.innerHTML = 'Nội dung tool SALES Advanced ở đây'; } },
+                ACC_BASIC: { title: 'So sánh giá Vendor', getHTML: () => `<div id="tool-acc-basic-app-container"></div>`, init: async (container, awiUser) => { container.innerHTML = 'Nội dung tool ACC Basic ở đây'; } },
+                ACC_ADVANCED: { title: 'Đối soát sổ sách', getHTML: () => `<div id="tool-acc-advanced-app-container"></div>`, init: async (container, awiUser) => { container.innerHTML = 'Nội dung tool ACC Advanced ở đây'; } },
+                MANU_BASIC: { title: 'Kiểm tra & Dự báo SX', getHTML: () => `<div id="tool-manu-basic-app-container"></div>`, init: async (container, awiUser) => { container.innerHTML = 'Nội dung tool MANU Basic ở đây'; } },
+                MANU_ADVANCED: { title: 'Quản lý Kho & Vận', getHTML: () => `<div id="tool-manu-advanced-app-container"></div>`, init: async (container, awiUser) => { container.innerHTML = 'Nội dung tool MANU Advanced ở đây'; } },
+                HR_BASIC: { title: 'Onboarding nhân sự', getHTML: () => `<div id="tool-hr-basic-app-container"></div>`, init: async (container, awiUser) => { container.innerHTML = 'Nội dung tool HR Basic ở đây'; } },
+                HR_ADVANCED: { title: 'Quản lý ứng viên', getHTML: () => `<div id="tool-hr-advanced-app-container"></div>`, init: async (container, awiUser) => { container.innerHTML = 'Nội dung tool HR Advanced ở đây'; } },
+            };
+
+
+            // --- 4. AWI CORE LOGIC & RENDERERS ---
+            function triggerN8nWebhook(eventName, data) { console.log(`🚀 Webhook Triggered: ${eventName}`, data); }
+            function handleLogin(e) {
+                e.preventDefault();
+                const user = USERS_DB.find(u => u.email === e.target.email.value && u.password === e.target.password.value);
+                if (user) {
+                    state.currentUser = user;
+                    loginPage.classList.add('hidden');
+                    mainApp.classList.remove('hidden');
+                    loginError.classList.add('hidden');
+                    triggerN8nWebhook('user_login', { userId: user.id });
+                    initializeApp();
+                } else {
+                    loginError.classList.remove('hidden');
+                }
+            }
+            function handleLogout() {
+                // Cleanup modals created by tools to prevent them from lingering
+                document.querySelectorAll('.modal-overlay').forEach(el => el.remove());
+
+                triggerN8nWebhook('user_logout', { userId: state.currentUser.id });
+                state.currentUser = null;
+                state.currentView = 'projects';
+                loginPage.classList.remove('hidden');
+                mainApp.classList.add('hidden');
+                loginForm.reset();
+            }
+            function initializeApp() { renderSidebar(); renderUserProfile(); navigateTo('projects'); }
+            function toggleSidebar() {
+                state.isSidebarOpen = !state.isSidebarOpen;
+                sidebar.classList.toggle('-translate-x-full', !state.isSidebarOpen);
+            }
+            function navigateTo(view) {
+                state.currentView = view;
+                renderContent();
+                updateActiveSidebarLink();
+                if (window.innerWidth < 768 && state.isSidebarOpen) { toggleSidebar(); }
+            }
+            function renderUserProfile() {
+                const user = state.currentUser;
+                const deptName = user.department ? DEPARTMENTS[user.department].name : 'Super Admin';
+                userProfileDiv.innerHTML = `<div class="flex-shrink-0"><div class="h-10 w-10 rounded-full bg-indigo-500 text-white flex items-center justify-center font-bold">${user.name.charAt(0)}</div></div><div><p class="text-sm font-semibold text-white">${user.name}</p><p class="text-xs text-gray-400">${deptName}</p></div>`;
+            }
+            function renderSidebar() {
+                const user = state.currentUser;
+                let navLinks = `<h3 class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Chung</h3><a href="#" data-view="projects" class="sidebar-link group flex items-center px-3 py-2 text-sm font-medium rounded-md"><i data-lucide="folder-kanban" class="sidebar-icon mr-3"></i> Projects</a><a href="#" data-view="agent" class="sidebar-link group flex items-center px-3 py-2 text-sm font-medium rounded-md"><i data-lucide="bot" class="sidebar-icon mr-3"></i> Agent Chat</a>`;
+                if (user.department && user.role !== 'superadmin') {
+                    navLinks += `<h3 class="px-3 mt-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Công cụ của bạn</h3><a href="#" data-view="tool_${user.department}_basic" class="sidebar-link group flex items-center px-3 py-2 text-sm font-medium rounded-md"><i data-lucide="tool" class="sidebar-icon mr-3"></i> Tool Cơ Bản</a><a href="#" data-view="tool_${user.department}_advanced" class="sidebar-link group flex items-center px-3 py-2 text-sm font-medium rounded-md"><i data-lucide="sparkles" class="sidebar-icon mr-3"></i> Tool Nâng Cao</a>`;
+                }
+                if (user.role === 'superadmin') {
+                     navLinks += `<h3 class="px-3 mt-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Công cụ các phòng</h3>`;
+                     Object.keys(DEPARTMENTS).forEach(deptKey => {
+                         const dept = DEPARTMENTS[deptKey];
+                         navLinks += `<details class="group"><summary class="flex items-center justify-between px-3 py-2 text-sm font-medium rounded-md list-none cursor-pointer text-gray-300 hover:bg-gray-700"><div class="flex items-center"><i data-lucide="${dept.icon}" class="sidebar-icon mr-3"></i><span>${dept.name}</span></div><i data-lucide="chevron-right" class="h-4 w-4 transition-transform group-open:rotate-90"></i></summary><a href="#" data-view="tool_${deptKey}_basic" class="sidebar-link group flex items-center pl-12 pr-3 py-2 text-sm font-medium rounded-md">Tool Cơ Bản</a><a href="#" data-view="tool_${deptKey}_advanced" class="sidebar-link group flex items-center pl-12 pr-3 py-2 text-sm font-medium rounded-md">Tool Nâng Cao</a></details>`;
+                     });
+                }
+                if (user.role === 'admin' || user.role === 'superadmin') {
+                     navLinks += `<h3 class="px-3 mt-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Quản lý</h3><a href="#" data-view="user_management" class="sidebar-link group flex items-center px-3 py-2 text-sm font-medium rounded-md"><i data-lucide="user-cog" class="sidebar-icon mr-3"></i> Quản Lý User</a>`;
+                }
+                sidebarNav.innerHTML = navLinks;
+                lucide.createIcons();
+                sidebarNav.querySelectorAll('.sidebar-link, summary').forEach(link => { link.addEventListener('click', (e) => { if(e.currentTarget.dataset.view) { e.preventDefault(); navigateTo(e.currentTarget.dataset.view); } }); });
+            }
+            function updateActiveSidebarLink() {
+                document.querySelectorAll('.sidebar-link').forEach(link => {
+                    const isActive = link.dataset.view === state.currentView;
+                    link.classList.toggle('bg-gray-700', isActive);
+                    link.classList.toggle('text-white', isActive);
+                    link.classList.toggle('text-gray-300', !isActive);
+                    link.classList.toggle('hover:bg-gray-700', !isActive);
+                    link.classList.toggle('hover:text-white', !isActive);
+                });
+            }
+            function renderContent() {
+                let htmlContent = '';
+                const targetArea = window.innerWidth < 768 ? contentAreaMobile : contentAreaDesktop;
+
+                if (state.currentView.startsWith('tool_')) {
+                    const toolKey = state.currentView.replace('tool_', '').toUpperCase();
+                    const tool = TOOLS[toolKey];
+                    if (tool) {
+                        htmlContent = `
+                            <div class="flex justify-between items-center mb-6">
+                                <h1 class="text-3xl font-bold text-white">${tool.title}</h1>
+                                <p class="text-sm text-gray-400">Phòng: <span class="font-semibold">${DEPARTMENTS[toolKey.split('_')[0]].name}</span></p>
+                            </div>
+                            <div class="bg-gray-800 p-1 rounded-lg">${tool.getHTML()}</div>`;
+                        targetArea.innerHTML = htmlContent;
+                        const container = targetArea.querySelector(`#tool-${toolKey.toLowerCase().replace('_', '-')}-app-container`);
+                        if(container && tool.init) {
+                            tool.init(container, state.currentUser).catch(console.error);
+                        }
+                    } else {
+                        targetArea.innerHTML = `<h1 class="text-2xl text-white">Công cụ không tồn tại.</h1>`;
+                    }
+                } else {
+                    switch (state.currentView) {
+                        case 'projects': htmlContent = renderProjectsView(); break;
+                        case 'agent': htmlContent = renderAgentView(); break;
+                        case 'user_management': htmlContent = renderUserManagementView(); break;
+                        default: htmlContent = `<h1 class="text-2xl text-white">Page not found</h1>`;
+                    }
+                    targetArea.innerHTML = htmlContent;
+                    lucide.createIcons();
+                }
+            }
+            function renderProjectsView() {
+                const user = state.currentUser;
+                let userProjects;
+                if(user.role === 'superadmin') { userProjects = PROJECTS_DB; } 
+                else if(user.role === 'admin') { const memberIds = USERS_DB.filter(u => u.department === user.department).map(u => u.id); userProjects = PROJECTS_DB.filter(p => p.members.some(mId => memberIds.includes(mId))); } 
+                else { userProjects = PROJECTS_DB.filter(p => p.members.includes(user.id)); }
+                const projectCards = userProjects.map(p => `<div class="bg-gray-800 p-4 rounded-lg shadow-md border border-gray-700"><h3 class="font-semibold text-lg text-indigo-400">${p.name}</h3><p class="text-sm text-gray-400 mt-1">Tasks: ${p.tasks.length} | Files: ${p.files.length}</p><div class="flex -space-x-2 mt-3 overflow-hidden">${p.members.map(mId => { const member = USERS_DB.find(u => u.id === mId); return `<div title="${member.name}" class="h-8 w-8 rounded-full bg-gray-600 text-gray-200 flex items-center justify-center text-xs font-bold ring-2 ring-gray-800">${member.name.charAt(0)}</div>` }).join('')}</div></div>`).join('');
+                return `<div class="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-4"><h1 class="text-3xl font-bold text-white">Projects</h1><button class="bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-700 flex items-center justify-center"><i data-lucide="plus" class="h-5 w-5 mr-2"></i> Tạo Project Mới</button></div><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${projectCards.length > 0 ? projectCards : '<p class="text-gray-400">Không có project nào.</p>'}</div>`;
+            }
+            function renderAgentView() {
+                return `<div class="flex flex-col h-full"><h1 class="text-3xl font-bold text-white mb-4">AI Agent Chat</h1><div class="flex-1 bg-gray-800 rounded-lg shadow-md border border-gray-700 p-4 flex flex-col"><div class="flex-1 space-y-4 overflow-y-auto pr-2"><div class="flex items-start space-x-3"><div class="h-10 w-10 rounded-full bg-gray-600 text-gray-200 flex items-center justify-center font-bold flex-shrink-0">AI</div><div class="bg-gray-700 p-3 rounded-r-lg rounded-bl-lg"><p class="text-sm">Xin chào! Tôi là Project Prep AI. Bạn cần giúp gì?</p></div></div><div class="flex items-start space-x-3 justify-end"><div class="bg-indigo-600 text-white p-3 rounded-l-lg rounded-br-lg"><p class="text-sm">Tôi muốn tạo một kế hoạch marketing cho sản phẩm mới.</p></div><div class="h-10 w-10 rounded-full bg-indigo-500 text-white flex items-center justify-center font-bold flex-shrink-0">${state.currentUser.name.charAt(0)}</div></div></div><div class="mt-4 flex"><input type="text" placeholder="Nhập tin nhắn của bạn..." class="flex-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-l-lg text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"><button class="bg-indigo-600 text-white px-4 py-2 rounded-r-lg font-semibold hover:bg-indigo-700 flex items-center"><i data-lucide="send" class="h-5 w-5"></i></button></div></div></div>`;
+            }
+            function renderUserManagementView() {
+                const user = state.currentUser;
+                let usersToList;
+                if(user.role === 'superadmin') { usersToList = USERS_DB; } 
+                else { usersToList = USERS_DB.filter(u => u.department === user.department); }
+                const userRows = usersToList.map(u => `<tr class="hover:bg-gray-700/50"><td class="p-4 whitespace-nowrap text-sm font-medium text-white">${u.name}</td><td class="p-4 whitespace-nowrap text-sm text-gray-400">${u.email}</td><td class="p-4 whitespace-nowrap text-sm text-gray-400">${u.department ? DEPARTMENTS[u.department].name : 'N/A'}</td><td class="p-4 whitespace-nowrap text-sm text-gray-400 capitalize">${u.role}</td><td class="p-4 whitespace-nowrap text-right text-sm font-medium"><a href="#" class="text-indigo-400 hover:text-indigo-300">Edit</a></td></tr>`).join('');
+                return `<div class="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-4"><h1 class="text-3xl font-bold text-white">Quản lý User</h1><button class="bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-700 flex items-center justify-center"><i data-lucide="user-plus" class="h-5 w-5 mr-2"></i> Thêm User</button></div><div class="bg-gray-800 shadow-md rounded-lg overflow-x-auto border border-gray-700"><table class="min-w-full divide-y divide-gray-700"><thead class="bg-gray-700"><tr><th scope="col" class="p-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Tên</th><th scope="col" class="p-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Email</th><th scope="col" class="p-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Phòng ban</th><th scope="col" class="p-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Vai trò</th><th scope="col" class="relative p-4"><span class="sr-only">Edit</span></th></tr></thead><tbody class="divide-y divide-gray-700">${userRows}</tbody></table></div>`;
+            }
+
+            // --- 5. EVENT LISTENERS ---
+            loginForm.addEventListener('submit', handleLogin);
+            logoutBtn.addEventListener('click', handleLogout);
+            mobileMenuBtn.addEventListener('click', toggleSidebar);
+        })();
+    </script>
+</body>
+</html>
+
