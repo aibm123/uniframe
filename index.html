@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AWI - AI Work Intelligence</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' ry='12' fill='%231f2937'/%3E%3Cpath d='M18 44L28 20L34 34L46 20' stroke='%236366f1' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <title>AWI - AI Work Intel App</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -135,7 +136,7 @@
             ];
             
             // --- 2. AWI APPLICATION STATE & DOM ---
-            let state = { currentUser: null, currentView: 'projects', isSidebarOpen: false };
+            let state = { currentUser: null, currentView: 'projects', isSidebarOpen: false, selectedProjectId: null };
             const loginPage = document.getElementById('login-page');
             const mainApp = document.getElementById('main-app');
             const loginForm = document.getElementById('login-form');
@@ -2747,6 +2748,17 @@ HR_BASIC: {
                         </div>
                     </div>
 
+                    <!-- Project Detail Page -->
+                    <div id="page-project-detail" class="hidden">
+                        <div class="flex items-center mb-6">
+                            <button id="back-to-projects-from-detail" class="mr-4 p-2 rounded-full hover:bg-gray-700 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+                            </button>
+                            <h2 class="text-2xl font-bold">Chi Tiết Đợt Onboarding</h2>
+                        </div>
+                        <div id="project-detail-content" class="card"></div>
+                    </div>
+
                     <!-- Employee Page -->
                     <div id="page-employee" class="hidden">
                         <div class="flex items-center mb-6">
@@ -2864,6 +2876,7 @@ HR_BASIC: {
         // --- DOM ELEMENTS (scoped to container) ---
         const pages = {
             projects: container.querySelector('#page-projects'),
+            projectDetail: container.querySelector('#page-project-detail'),
             employee: container.querySelector('#page-employee'),
             logs: container.querySelector('#page-logs'),
         };
@@ -2874,6 +2887,7 @@ HR_BASIC: {
         };
         const projectsList = container.querySelector('#projects-list');
         const projectDetails = container.querySelector('#project-details');
+        const projectDetailContent = container.querySelector('#project-detail-content');
         const employeeDetailsContent = container.querySelector('#employee-details-content');
         const logsList = container.querySelector('#logs-list');
         const logSearch = container.querySelector('#log-search');
@@ -2899,6 +2913,12 @@ HR_BASIC: {
             state.selectedEmployeeId = null;
             navigateTo('projects');
         });
+        const backToProjectsFromDetailBtn = container.querySelector('#back-to-projects-from-detail');
+        if (backToProjectsFromDetailBtn) {
+            backToProjectsFromDetailBtn.addEventListener('click', () => {
+                navigateTo('projects');
+            });
+        }
 
         // --- RENDER FUNCTIONS ---
         function render() {
@@ -2906,6 +2926,8 @@ HR_BASIC: {
                 renderProjectsPage();
             } else if (state.currentPage === 'employee') {
                 renderEmployeePage();
+            } else if (state.currentPage === 'projectDetail') {
+                renderProjectDetailPage();
             } else if (state.currentPage === 'logs') {
                 renderLogsPage();
             }
@@ -2959,7 +2981,7 @@ HR_BASIC: {
                 `;
                 card.addEventListener('click', () => {
                     state.selectedProjectId = project.id;
-                    renderProjectDetails();
+                    navigateTo('projectDetail');
                 });
                 projectsList.appendChild(card);
             });
@@ -3008,6 +3030,54 @@ HR_BASIC: {
             `;
 
             projectDetails.querySelectorAll('.employee-row').forEach(row => {
+                row.addEventListener('click', (e) => {
+                    state.selectedEmployeeId = parseInt(e.currentTarget.dataset.employeeId);
+                    navigateTo('employee');
+                });
+            });
+        }
+
+        function renderProjectDetailPage() {
+            if (!state.selectedProjectId) {
+                projectDetailContent.innerHTML = `<p class="text-center text-gray-400">Chọn một đợt từ trang Dự Án để xem chi tiết.</p>`;
+                return;
+            }
+            const project = state.projects.find(p => p.id === state.selectedProjectId);
+            if (!project) {
+                projectDetailContent.innerHTML = `<p class="text-center text-gray-400">Không tìm thấy dữ liệu đợt.</p>`;
+                return;
+            }
+
+            const employeesHtml = project.employees.map(emp => {
+                const docProgress = emp.documents.filter(d => d.status === 'collected').length;
+                const trainProgress = emp.training.filter(t => t.status === 'completed').length;
+                return `
+                    <div data-employee-id="${emp.id}" class="employee-row grid grid-cols-2 md:grid-cols-4 gap-4 items-center p-4 rounded-lg hover:bg-gray-800 cursor-pointer">
+                        <div>
+                            <p class="font-semibold">${emp.name}</p>
+                            <p class="text-sm text-gray-400">${emp.email}</p>
+                        </div>
+                        <div class="text-center">
+                            <span class="font-mono text-sm">${docProgress}/${emp.documents.length} hồ sơ</span>
+                        </div>
+                        <div class="text-center">
+                            <span class="font-mono text-sm">${trainProgress}/${emp.training.length} đào tạo</span>
+                        </div>
+                        <div class="text-right">
+                            <button class="text-blue-400 hover:text-blue-300 text-sm font-semibold">Xem chi tiết</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            projectDetailContent.innerHTML = `
+                <h3 class="text-2xl font-bold mb-4">${project.name}</h3>
+                <div class="space-y-2">
+                    ${employeesHtml}
+                </div>
+            `;
+
+            projectDetailContent.querySelectorAll('.employee-row').forEach(row => {
                 row.addEventListener('click', (e) => {
                     state.selectedEmployeeId = parseInt(e.currentTarget.dataset.employeeId);
                     navigateTo('employee');
@@ -3551,6 +3621,14 @@ HR_ADVANCED: {
                 const user = USERS_DB.find(u => u.email === e.target.email.value && u.password === e.target.password.value);
                 if (user) {
                     state.currentUser = user;
+                    // Persist session via localStorage (primary) and cookie (fallback)
+                    try {
+                        window.localStorage.setItem('awi_user_id', user.id);
+                    } catch (err) { /* ignore */ }
+                    try {
+                        const expires = new Date(Date.now() + 7*24*60*60*1000).toUTCString();
+                        document.cookie = `awi_user_id=${encodeURIComponent(user.id)}; expires=${expires}; path=/; SameSite=Lax`;
+                    } catch (err) { /* ignore */ }
                     loginPage.classList.add('hidden');
                     mainApp.classList.remove('hidden');
                     loginError.classList.add('hidden');
@@ -3566,12 +3644,37 @@ HR_ADVANCED: {
 
                 triggerN8nWebhook('user_logout', { userId: state.currentUser.id });
                 state.currentUser = null;
+                // Clear session storage & cookie
+                try { window.localStorage.removeItem('awi_user_id'); } catch (err) { /* ignore */ }
+                document.cookie = 'awi_user_id=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax';
                 state.currentView = 'projects';
                 loginPage.classList.remove('hidden');
                 mainApp.classList.add('hidden');
                 loginForm.reset();
             }
             function initializeApp() { renderSidebar(); renderUserProfile(); navigateTo('projects'); }
+            // Auto-login from cookie on load
+            function getCookie(name) {
+                return document.cookie.split('; ').reduce((acc, cur) => {
+                    const [k, ...v] = cur.split('=');
+                    if (k === name) acc = decodeURIComponent(v.join('='));
+                    return acc;
+                }, null);
+            }
+            let savedUserId = null;
+            try { savedUserId = window.localStorage.getItem('awi_user_id'); } catch (err) { savedUserId = null; }
+            if (!savedUserId) { savedUserId = getCookie('awi_user_id'); }
+            if (savedUserId) {
+                const savedUser = USERS_DB.find(u => u.id === savedUserId);
+                if (savedUser) {
+                    state.currentUser = savedUser;
+                    loginPage.classList.add('hidden');
+                    mainApp.classList.remove('hidden');
+                    renderSidebar();
+                    renderUserProfile();
+                    navigateTo('projects');
+                }
+            }
             function toggleSidebar() {
                 state.isSidebarOpen = !state.isSidebarOpen;
                 sidebar.classList.toggle('-translate-x-full', !state.isSidebarOpen);
@@ -3591,13 +3694,15 @@ HR_ADVANCED: {
                 const user = state.currentUser;
                 let navLinks = `<h3 class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Chung</h3><a href="#" data-view="projects" class="sidebar-link group flex items-center px-3 py-2 text-sm font-medium rounded-md"><i data-lucide="folder-kanban" class="sidebar-icon mr-3"></i> Projects</a><a href="#" data-view="agent" class="sidebar-link group flex items-center px-3 py-2 text-sm font-medium rounded-md"><i data-lucide="bot" class="sidebar-icon mr-3"></i> Agent Chat</a>`;
                 if (user.department && user.role !== 'superadmin') {
-                    navLinks += `<h3 class="px-3 mt-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Công cụ của bạn</h3><a href="#" data-view="tool_${user.department}_basic" class="sidebar-link group flex items-center px-3 py-2 text-sm font-medium rounded-md"><i data-lucide="tool" class="sidebar-icon mr-3"></i> Tool Cơ Bản</a><a href="#" data-view="tool_${user.department}_advanced" class="sidebar-link group flex items-center px-3 py-2 text-sm font-medium rounded-md"><i data-lucide="sparkles" class="sidebar-icon mr-3"></i> Tool Nâng Cao</a>`;
+                    const deptLower = user.department.toLowerCase();
+                    navLinks += `<h3 class="px-3 mt-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Công cụ của bạn</h3><a href="#" data-view="tool_${deptLower}_basic" class="sidebar-link group flex items-center px-3 py-2 text-sm font-medium rounded-md"><i data-lucide="tool" class="sidebar-icon mr-3"></i> Tool Cơ Bản</a><a href="#" data-view="tool_${deptLower}_advanced" class="sidebar-link group flex items-center px-3 py-2 text-sm font-medium rounded-md"><i data-lucide="sparkles" class="sidebar-icon mr-3"></i> Tool Nâng Cao</a>`;
                 }
                 if (user.role === 'superadmin') {
                      navLinks += `<h3 class="px-3 mt-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Công cụ các phòng</h3>`;
                      Object.keys(DEPARTMENTS).forEach(deptKey => {
                          const dept = DEPARTMENTS[deptKey];
-                         navLinks += `<details class="group"><summary class="flex items-center justify-between px-3 py-2 text-sm font-medium rounded-md list-none cursor-pointer text-gray-300 hover:bg-gray-700"><div class="flex items-center"><i data-lucide="${dept.icon}" class="sidebar-icon mr-3"></i><span>${dept.name}</span></div><i data-lucide="chevron-right" class="h-4 w-4 transition-transform group-open:rotate-90"></i></summary><a href="#" data-view="tool_${deptKey}_basic" class="sidebar-link group flex items-center pl-12 pr-3 py-2 text-sm font-medium rounded-md">Tool Cơ Bản</a><a href="#" data-view="tool_${deptKey}_advanced" class="sidebar-link group flex items-center pl-12 pr-3 py-2 text-sm font-medium rounded-md">Tool Nâng Cao</a></details>`;
+                         const deptLower = deptKey.toLowerCase();
+                         navLinks += `<details class="group"><summary class="flex items-center justify-between px-3 py-2 text-sm font-medium rounded-md list-none cursor-pointer text-gray-300 hover:bg-gray-700"><div class="flex items-center"><i data-lucide="${dept.icon}" class="sidebar-icon mr-3"></i><span>${dept.name}</span></div><i data-lucide="chevron-right" class="h-4 w-4 transition-transform group-open:rotate-90"></i></summary><a href="#" data-view="tool_${deptLower}_basic" class="sidebar-link group flex items-center pl-12 pr-3 py-2 text-sm font-medium rounded-md">Tool Cơ Bản</a><a href="#" data-view="tool_${deptLower}_advanced" class="sidebar-link group flex items-center pl-12 pr-3 py-2 text-sm font-medium rounded-md">Tool Nâng Cao</a></details>`;
                      });
                 }
                 if (user.role === 'admin' || user.role === 'superadmin') {
@@ -3605,17 +3710,32 @@ HR_ADVANCED: {
                 }
                 sidebarNav.innerHTML = navLinks;
                 lucide.createIcons();
-                sidebarNav.querySelectorAll('.sidebar-link, summary').forEach(link => { link.addEventListener('click', (e) => { if(e.currentTarget.dataset.view) { e.preventDefault(); navigateTo(e.currentTarget.dataset.view); } }); });
+                // Bắt sự kiện bằng ủy quyền để đảm bảo mọi link con hoạt động
+                sidebarNav.addEventListener('click', (e) => {
+                    const link = e.target.closest('.sidebar-link');
+                    if (link && link.dataset.view) {
+                        e.preventDefault();
+                        navigateTo(link.dataset.view);
+                    }
+                });
             }
             function updateActiveSidebarLink() {
-                document.querySelectorAll('.sidebar-link').forEach(link => {
+                const allLinks = document.querySelectorAll('.sidebar-link');
+                allLinks.forEach(link => {
                     const isActive = link.dataset.view === state.currentView;
+                    link.classList.toggle('active', isActive);
                     link.classList.toggle('bg-gray-700', isActive);
                     link.classList.toggle('text-white', isActive);
                     link.classList.toggle('text-gray-300', !isActive);
                     link.classList.toggle('hover:bg-gray-700', !isActive);
                     link.classList.toggle('hover:text-white', !isActive);
                 });
+                // Đảm bảo nhóm chứa link active được mở (không style summary)
+                const activeLink = document.querySelector(`.sidebar-link[data-view="${state.currentView}"]`);
+                if (activeLink) {
+                    const details = activeLink.closest('details');
+                    if (details && !details.open) details.open = true;
+                }
             }
             function renderContent() {
                 let htmlContent = '';
@@ -3633,8 +3753,20 @@ HR_ADVANCED: {
                             <div class="bg-gray-800 p-1 rounded-lg">${tool.getHTML()}</div>`;
                         targetArea.innerHTML = htmlContent;
                         const container = targetArea.querySelector(`#tool-${toolKey.toLowerCase().replace('_', '-')}-app-container`);
-                        if(container && tool.init) {
-                            tool.init(container, state.currentUser).catch(console.error);
+                        if (container && tool.init) {
+                            try {
+                                const maybePromise = tool.init(container, state.currentUser);
+                                if (maybePromise && typeof maybePromise.catch === 'function') {
+                                    maybePromise.catch(console.error);
+                                }
+                            } catch (err) {
+                                console.error(err);
+                            }
+                        }
+                        // Đồng bộ state.currentView về dạng dùng trong sidebar (lowercase)
+                        const viewForSidebar = `tool_${toolKey.toLowerCase()}`;
+                        if (state.currentView !== viewForSidebar) {
+                            state.currentView = viewForSidebar;
                         }
                     } else {
                         targetArea.innerHTML = `<h1 class="text-2xl text-white">Công cụ không tồn tại.</h1>`;
@@ -3642,13 +3774,41 @@ HR_ADVANCED: {
                 } else {
                     switch (state.currentView) {
                         case 'projects': htmlContent = renderProjectsView(); break;
+                        case 'project_detail': htmlContent = renderProjectDetailView(); break;
                         case 'agent': htmlContent = renderAgentView(); break;
                         case 'user_management': htmlContent = renderUserManagementView(); break;
                         default: htmlContent = `<h1 class="text-2xl text-white">Page not found</h1>`;
                     }
                     targetArea.innerHTML = htmlContent;
                     lucide.createIcons();
+                    const containerEl = (contentAreaDesktop || contentAreaMobile);
+                    // attach project card click via delegation
+                    if (state.currentView === 'projects' && containerEl) {
+                        const grid = containerEl.querySelector('#projects-grid');
+                        if (grid) {
+                            grid.addEventListener('click', (e) => {
+                                const card = e.target.closest('.project-card');
+                                if (card) {
+                                    const pid = card.getAttribute('data-project-id');
+                                    if (pid) {
+                                        state.selectedProjectId = pid;
+                                        state.currentView = 'project_detail';
+                                        renderContent();
                 }
+                // luôn đồng bộ highlight sau bất kỳ render nhánh nào
+                updateActiveSidebarLink();
+                                }
+                            });
+                        }
+                    }
+                    // attach back button in detail view
+                    if (state.currentView === 'project_detail' && containerEl) {
+                        const backBtn = containerEl.querySelector('#back-projects-btn');
+                        if (backBtn) backBtn.addEventListener('click', () => { state.currentView = 'projects'; renderContent(); });
+                    }
+                }
+            // Đảm bảo đồng bộ highlight sidebar kể cả khi không gọi navigateTo()
+            updateActiveSidebarLink();
             }
             function renderProjectsView() {
                 const user = state.currentUser;
@@ -3656,8 +3816,19 @@ HR_ADVANCED: {
                 if(user.role === 'superadmin') { userProjects = PROJECTS_DB; } 
                 else if(user.role === 'admin') { const memberIds = USERS_DB.filter(u => u.department === user.department).map(u => u.id); userProjects = PROJECTS_DB.filter(p => p.members.some(mId => memberIds.includes(mId))); } 
                 else { userProjects = PROJECTS_DB.filter(p => p.members.includes(user.id)); }
-                const projectCards = userProjects.map(p => `<div class="bg-gray-800 p-4 rounded-lg shadow-md border border-gray-700"><h3 class="font-semibold text-lg text-indigo-400">${p.name}</h3><p class="text-sm text-gray-400 mt-1">Tasks: ${p.tasks.length} | Files: ${p.files.length}</p><div class="flex -space-x-2 mt-3 overflow-hidden">${p.members.map(mId => { const member = USERS_DB.find(u => u.id === mId); return `<div title="${member.name}" class="h-8 w-8 rounded-full bg-gray-600 text-gray-200 flex items-center justify-center text-xs font-bold ring-2 ring-gray-800">${member.name.charAt(0)}</div>` }).join('')}</div></div>`).join('');
-                return `<div class="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-4"><h1 class="text-3xl font-bold text-white">Projects</h1><button class="bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-700 flex items-center justify-center"><i data-lucide="plus" class="h-5 w-5 mr-2"></i> Tạo Project Mới</button></div><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${projectCards.length > 0 ? projectCards : '<p class="text-gray-400">Không có project nào.</p>'}</div>`;
+                const projectCards = userProjects.map(p => `<div class="project-card bg-gray-800 p-4 rounded-lg shadow-md border border-gray-700 cursor-pointer" data-project-id="${p.id}"><h3 class="font-semibold text-lg text-indigo-400">${p.name}</h3><p class="text-sm text-gray-400 mt-1">Tasks: ${p.tasks.length} | Files: ${p.files.length}</p><div class="flex -space-x-2 mt-3 overflow-hidden">${p.members.map(mId => { const member = USERS_DB.find(u => u.id === mId); return `<div title="${member.name}" class="h-8 w-8 rounded-full bg-gray-600 text-gray-200 flex items-center justify-center text-xs font-bold ring-2 ring-gray-800">${member.name.charAt(0)}</div>` }).join('')}</div></div>`).join('');
+                const html = `<div class="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-4"><h1 class="text-3xl font-bold text-white">Projects</h1><button id="create-project-btn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-700 flex items-center justify-center"><i data-lucide="plus" class="h-5 w-5 mr-2"></i> Tạo Project Mới</button></div><div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${projectCards.length > 0 ? projectCards : '<p class="text-gray-400">Không có project nào.</p>'}</div>`;
+                // Lưu ý: click đã được gắn bằng delegation ở renderContent(); không cần setTimeout ở đây
+                return html;
+            }
+            function renderProjectDetailView() {
+                const user = state.currentUser;
+                const project = PROJECTS_DB.find(p => p.id === state.selectedProjectId);
+                if (!project) { return `<div class="text-gray-400">Không tìm thấy project.</div>`; }
+                const memberChips = project.members.map(mId => { const m = USERS_DB.find(u => u.id === mId); return `<div title="${m.name}" class="h-8 w-8 rounded-full bg-gray-600 text-gray-200 flex items-center justify-center text-xs font-bold ring-2 ring-gray-800">${m.name.charAt(0)}</div>`; }).join('');
+                const tasks = project.tasks.length ? `<ul class="list-disc pl-5 space-y-1">${project.tasks.map(t => `<li class="text-gray-300">${t.name}</li>`).join('')}</ul>` : `<p class="text-gray-400">No tasks</p>`;
+                const files = project.files.length ? `<ul class="list-disc pl-5 space-y-1">${project.files.map(f => `<li class="text-gray-300">${f}</li>`).join('')}</ul>` : `<p class="text-gray-400">No files</p>`;
+                return `<div class="flex items-center mb-6"><button id="back-projects-btn" class="mr-4 p-2 rounded-full hover:bg-gray-700 transition-colors"><i data-lucide="arrow-left" class="h-5 w-5"></i></button><h1 class="text-3xl font-bold text-white">${project.name}</h1></div><div class="grid grid-cols-1 md:grid-cols-3 gap-6"><div class="md:col-span-2 bg-gray-800 rounded-lg border border-gray-700 p-4"><h3 class="text-xl font-semibold text-white mb-3">Tasks</h3>${tasks}</div><div class="bg-gray-800 rounded-lg border border-gray-700 p-4"><h3 class="text-xl font-semibold text-white mb-3">Members</h3><div class="flex -space-x-2">${memberChips}</div><h3 class="text-xl font-semibold text-white mt-6 mb-3">Files</h3>${files}</div></div>`;
             }
             function renderAgentView() {
                 return `<div class="flex flex-col h-full"><h1 class="text-3xl font-bold text-white mb-4">AI Agent Chat</h1><div class="flex-1 bg-gray-800 rounded-lg shadow-md border border-gray-700 p-4 flex flex-col"><div class="flex-1 space-y-4 overflow-y-auto pr-2"><div class="flex items-start space-x-3"><div class="h-10 w-10 rounded-full bg-gray-600 text-gray-200 flex items-center justify-center font-bold flex-shrink-0">AI</div><div class="bg-gray-700 p-3 rounded-r-lg rounded-bl-lg"><p class="text-sm">Xin chào! Tôi là Project Prep AI. Bạn cần giúp gì?</p></div></div><div class="flex items-start space-x-3 justify-end"><div class="bg-indigo-600 text-white p-3 rounded-l-lg rounded-br-lg"><p class="text-sm">Tôi muốn tạo một kế hoạch marketing cho sản phẩm mới.</p></div><div class="h-10 w-10 rounded-full bg-indigo-500 text-white flex items-center justify-center font-bold flex-shrink-0">${state.currentUser.name.charAt(0)}</div></div></div><div class="mt-4 flex"><input type="text" placeholder="Nhập tin nhắn của bạn..." class="flex-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-l-lg text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"><button class="bg-indigo-600 text-white px-4 py-2 rounded-r-lg font-semibold hover:bg-indigo-700 flex items-center"><i data-lucide="send" class="h-5 w-5"></i></button></div></div></div>`;
